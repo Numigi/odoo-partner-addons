@@ -1,6 +1,7 @@
 # Copyright 2026 (tm) and all its contributors (https://numigi.com/r/home)
 # License LGPL-3.0 or later (http://www.gnu.org/licenses/lgpl).
 
+
 from odoo import api, fields, models
 
 
@@ -38,28 +39,20 @@ class ResPartnerRelationType(models.Model):
         self._sync_symmetric_uniqueness()
         return res
 
-    def check_existing(self, vals=None):
-        res = super().check_existing(vals=vals)
-        if not self._has_uniqueness_vals_change(vals):
-            return res
+    @api.constrains("is_unique_left", "is_unique_right", "is_symmetric")
+    def _check_existing_relations_uniqueness(self):
+        self._sync_symmetric_uniqueness()
         records_to_check = self.filtered(self._should_enforce_existing_uniqueness)
         for record in records_to_check:
             record._handle_duplicate_existing_relations()
-        return res
 
     def _sync_symmetric_uniqueness(self):
         mismatched = self.filtered(self._has_symmetric_uniqueness_mismatch)
         for record in mismatched:
-            record.write({"is_unique_right": record.is_unique_left})
+            record.is_unique_right = record.is_unique_left
 
     def _has_symmetric_uniqueness_mismatch(self, record):
         return record.is_symmetric and record.is_unique_right != record.is_unique_left
-
-    def _has_uniqueness_vals_change(self, vals):
-        if not vals:
-            return True
-        watched_fields = {"is_unique_left", "is_unique_right", "is_symmetric"}
-        return bool(watched_fields.intersection(vals))
 
     def _should_enforce_existing_uniqueness(self, record):
         has_uniqueness = record.is_unique_left or record.is_unique_right
@@ -80,26 +73,34 @@ class ResPartnerRelationType(models.Model):
 
     def _get_active_relations_domain(self):
         domain = [("type_id", "=", self.id)]
-        if self.handle_invalid_onchange == "end":
+        if self._is_end_policy():
             today = fields.Date.context_today(self)
             return domain + ["|", ("date_end", "=", False), ("date_end", ">", today)]
         return domain
 
     def _apply_invalid_handling_policy(self, duplicates):
-        if self.handle_invalid_onchange == "delete":
+        if self._is_delete_policy():
             duplicates.unlink()
-        elif self.handle_invalid_onchange == "end":
+        elif self._is_end_policy():
             self._end_or_delete_future_duplicates(duplicates)
         else:
             duplicates._validate_unique_partner_relation()
 
+    def _is_delete_policy(self):
+        return self.handle_invalid_onchange == "delete"
+
+    def _is_end_policy(self):
+        return self.handle_invalid_onchange == "end"
+
     def _end_or_delete_future_duplicates(self, duplicates):
         today = fields.Date.context_today(self)
-        future_relations = duplicates.filtered(
-            lambda r: r.date_start and r.date_start > today
-        )
+        future_relations = duplicates.filtered(self._is_future_relation)
         ongoing_relations = duplicates - future_relations
         future_relations.unlink()
         ongoing_relations.with_context(skip_unique_relation_check=True).write(
             {"date_end": today}
         )
+
+    def _is_future_relation(self, relation):
+        today = fields.Date.context_today(self)
+        return bool(relation.date_start and relation.date_start > today)

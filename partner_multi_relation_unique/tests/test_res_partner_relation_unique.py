@@ -1,6 +1,7 @@
 # Copyright 2026 (tm) and all its contributors (https://numigi.com/r/home)
 # License LGPL-3.0 or later (http://www.gnu.org/licenses/lgpl).
 
+
 from datetime import timedelta
 
 import pytest
@@ -53,7 +54,7 @@ class TestResPartnerRelationUnique(TransactionCase):
 
     def test_non_overlapping_periods_allow_new_sponsor(self):
         first = self._create_sponsorship(self.customer, self.partner_4444)
-        first.date_end = "2025-12-31"
+        first.write({"date_end": "2025-12-31"})
         second = self._create_dated_sponsorship(self.supplier, "2026-01-01")
         assert second.exists()
 
@@ -66,31 +67,31 @@ class TestResPartnerRelationUnique(TransactionCase):
     def test_onchange_restrict_raises_on_existing_duplicates(self):
         self._prepare_existing_duplicates("restrict")
         with pytest.raises(ValidationError, match="4444"):
-            self.sponsor_type.is_unique_right = True
+            self.sponsor_type.write({"is_unique_right": True})
 
     def test_onchange_ignore_keeps_existing_duplicates_and_blocks_new(self):
         first, second = self._prepare_existing_duplicates("ignore")
-        self.sponsor_type.is_unique_right = True
+        self.sponsor_type.write({"is_unique_right": True})
         assert first.exists() and second.exists()
         with pytest.raises(ValidationError, match="4444"):
             self._create_sponsorship(self.third_sponsor, self.partner_4444)
 
     def test_onchange_delete_unlinks_extra_duplicate_relations(self):
         first, second = self._prepare_existing_duplicates("delete")
-        self.sponsor_type.is_unique_right = True
+        self.sponsor_type.write({"is_unique_right": True})
         assert first.exists() and not second.exists()
 
     def test_onchange_end_sets_date_end_today_on_ongoing_duplicates(self):
         today = fields.Date.context_today(self.sponsor_type)
         first, second = self._prepare_existing_duplicates("end")
-        self.sponsor_type.is_unique_right = True
+        self.sponsor_type.write({"is_unique_right": True})
         assert not first.date_end and second.date_end == today
 
     def test_onchange_end_deletes_future_duplicate_relations(self):
         tomorrow = fields.Date.context_today(self.sponsor_type) + timedelta(days=1)
         first = self._prepare_single_unchecked_sponsorship("end")
         future_duplicate = self._create_dated_sponsorship(self.supplier, tomorrow)
-        self.sponsor_type.is_unique_right = True
+        self.sponsor_type.write({"is_unique_right": True})
         assert first.exists() and not future_duplicate.exists()
 
     def _prepare_existing_duplicates(self, policy):
