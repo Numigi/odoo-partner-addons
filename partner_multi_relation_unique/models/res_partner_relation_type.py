@@ -1,7 +1,6 @@
 # Copyright 2026 (tm) and all its contributors (https://numigi.com/r/home)
 # License LGPL-3.0 or later (http://www.gnu.org/licenses/lgpl).
 
-
 from odoo import api, fields, models
 
 
@@ -66,10 +65,13 @@ class ResPartnerRelationType(models.Model):
 
     def _find_duplicate_relations(self):
         relations = self.env["res.partner.relation"].search(
-            self._get_active_relations_domain(),
-            order="date_start asc, id asc",
+            self._get_active_relations_domain()
         )
-        return relations._get_extra_duplicate_records()
+        ordered_relations = relations.sorted(self._get_relation_priority_key)
+        return ordered_relations._get_extra_duplicate_records()
+
+    def _get_relation_priority_key(self, relation):
+        return (bool(relation.date_start), relation.date_start, relation.id)
 
     def _get_active_relations_domain(self):
         domain = [("type_id", "=", self.id)]
