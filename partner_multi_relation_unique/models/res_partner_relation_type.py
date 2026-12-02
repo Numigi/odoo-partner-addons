@@ -1,7 +1,7 @@
 # Copyright 2026 (tm) and all its contributors (https://numigi.com/r/home)
 # License LGPL-3.0 or later (http://www.gnu.org/licenses/lgpl).
 
-from odoo import api, fields, models
+from odoo import api, fields, models, _
 
 
 class ResPartnerRelationType(models.Model):
@@ -21,6 +21,30 @@ class ResPartnerRelationType(models.Model):
             "relation more than once during overlapping periods."
         ),
     )
+
+    _sql_constraints = [
+        (
+            "name_inverse_uniq",
+            "UNIQUE(name, name_inverse)",
+            "A relation type with the same name and inverse name already exists.",
+        ),
+    ]
+
+    def copy_data(self, default=None):
+        vals_list = super().copy_data(default=default)
+        return [
+            dict(
+                vals,
+                name=_("%s (copy)", record.name),
+                name_inverse=record._get_copied_inverse_name(),
+            )
+            for record, vals in zip(self, vals_list)
+        ]
+
+    def _get_copied_inverse_name(self):
+        if self.is_symmetric or not self.name_inverse:
+            return _("%s (copy)", self.name)
+        return _("%s (copy)", self.name_inverse)
 
     @api.onchange("is_symmetric", "is_unique_left")
     def _onchange_symmetric_uniqueness(self):
