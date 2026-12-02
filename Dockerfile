@@ -15,6 +15,7 @@ USER odoo
 
 COPY forward_sorting_area /mnt/extra-addons/forward_sorting_area
 COPY partner_key_date /mnt/extra-addons/partner_key_date
+COPY partner_multi_relation_unique /mnt/extra-addons/partner_multi_relation_unique
 
 COPY .docker_files/main /mnt/extra-addons/main
 COPY .docker_files/odoo.conf /etc/odoo

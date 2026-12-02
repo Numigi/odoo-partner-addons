@@ -1,0 +1,64 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* partner_multi_relation_unique
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-02 12:00+0000\n"
+"PO-Revision-Date: 2026-12-02 12:00+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: partner_multi_relation_unique
+#: model:ir.model.fields,help:partner_multi_relation_unique.field_res_partner_relation_type__is_unique_left
+msgid ""
+"If checked, a partner on the left side cannot have this relation more than "
+"once during overlapping periods."
+msgstr ""
+"Si coché, un partenaire du côté gauche ne peut pas avoir cette relation plus "
+"d'une fois sur des périodes qui se chevauchent."
+
+#. module: partner_multi_relation_unique
+#: model:ir.model.fields,help:partner_multi_relation_unique.field_res_partner_relation_type__is_unique_right
+msgid ""
+"If checked, a partner on the right side cannot have this inverse relation "
+"more than once during overlapping periods."
+msgstr ""
+"Si coché, un partenaire du côté droit ne peut pas avoir cette relation "
+"inverse plus d'une fois sur des périodes qui se chevauchent."
+
+#. module: partner_multi_relation_unique
+#. odoo-python
+#: code:addons/partner_multi_relation_unique/models/res_partner_relation.py:0
+msgid ""
+"Partner '%(partner)s' cannot have the relation '%(relation)s' more than once."
+msgstr ""
+"Le partenaire « %(partner)s » ne peut pas avoir la relation « %(relation)s » "
+"plus d'une fois."
+
+#. module: partner_multi_relation_unique
+#: model:ir.model,name:partner_multi_relation_unique.model_res_partner_relation
+msgid "Partner relation"
+msgstr "Relation entre partenaires"
+
+#. module: partner_multi_relation_unique
+#: model:ir.model,name:partner_multi_relation_unique.model_res_partner_relation_type
+msgid "Partner relation type"
+msgstr "Type de relation entre partenaires"
+
+#. module: partner_multi_relation_unique
+#: model:ir.model.fields,field_description:partner_multi_relation_unique.field_res_partner_relation_type__is_unique_left
+msgid "Unique Direct Relation"
+msgstr "Relation directe unique"
+
+#. module: partner_multi_relation_unique
+#: model:ir.model.fields,field_description:partner_multi_relation_unique.field_res_partner_relation_type__is_unique_right
+msgid "Unique Inverse Relation"
+msgstr "Relation inverse unique"

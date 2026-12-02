@@ -13,6 +13,7 @@
     "depends": [
         "forward_sorting_area",
         "partner_key_date",
+        "partner_multi_relation_unique",
     ],
     "installable": True,
 }
