@@ -4,7 +4,7 @@
 {
     "name": "Partner Multi Relation Unique",
     "summary": "Enforce directional uniqueness on partner relations",
-    "version": "18.0.1.0.0",
+    "version": "18.0.1.1.0",
     "category": "Partner Management",
     "author": "Odoo Community Association (OCA)",
     "website": "https://github.com/OCA/partner-contact",
