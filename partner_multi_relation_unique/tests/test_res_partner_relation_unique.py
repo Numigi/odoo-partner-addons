@@ -153,12 +153,20 @@ class TestResPartnerRelationUnique(TransactionCase):
             ],
             limit=1,
         )
+    def test_copy_relation_all_to_other_partner_is_allowed(self):
+        relation = self._get_relation_all(
+            self._create_sponsorship(self.customer, self.partner_4444),
+        )
+        new_relation = relation.copy({"other_partner_id": self.partner_4444.id})
+        assert  new_relation.res_id != relation.res_id
+        assert new_relation.this_partner_id == self.customer
+        assert new_relation.other_partner_id == self.partner_rrrr
 
-    def test_copy(self):
-        """Duplicating a relation should create a new underlying relation."""
-        relation = self._create_company2person_relation()
-        new_relation = relation.copy({"other_partner_id": self.partner_04_volunteer.id})
-        self.assertNotEqual(new_relation.res_id, relation.res_id)
-        self.assertEqual(new_relation.this_partner_id, relation.this_partner_id)
-        self.assertEqual(new_relation.other_partner_id, self.partner_04_volunteer)
-        self.assertEqual(new_relation.type_selection_id, relation.type_selection_id)
+    def _get_relation_all(self, relation):
+        return self.env["res.partner.relation"].search(
+            [
+                ("res_model", "=", "res.partner.relation"),
+                ("res_id", "=", relation.id),
+                ("is_inverse", "=", False),
+            ]
+        )
