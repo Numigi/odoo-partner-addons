@@ -153,17 +153,18 @@ class TestResPartnerRelationUnique(TransactionCase):
             ],
             limit=1,
         )
+
     def test_copy_relation_all_to_other_partner_is_allowed(self):
         relation = self._get_relation_all(
             self._create_sponsorship(self.customer, self.partner_4444),
         )
-        new_relation = relation.copy({"other_partner_id": self.partner_4444.id})
-        assert  new_relation.res_id != relation.res_id
+        new_relation = relation.copy({"other_partner_id": self.partner_rrrr.id})
+        assert new_relation.res_id != relation.res_id
         assert new_relation.this_partner_id == self.customer
         assert new_relation.other_partner_id == self.partner_rrrr
 
     def _get_relation_all(self, relation):
-        return self.env["res.partner.relation"].search(
+        return self.env["res.partner.relation.all"].search(
             [
                 ("res_model", "=", "res.partner.relation"),
                 ("res_id", "=", relation.id),
